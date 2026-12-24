@@ -5,6 +5,9 @@ import 'package:flutter/widgets.dart';
 import 'data/models.dart';
 import 'data/repository.dart';
 
+/// Warum das Turnier nicht geladen werden konnte.
+enum LoadError { connection, format }
+
 class AppState extends ChangeNotifier {
   AppState(this._repo, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now,
@@ -18,7 +21,7 @@ class AppState extends ChangeNotifier {
   RankingTable? rankings;
   History? history;
   DateTime? updatedAt;
-  String? error;
+  LoadError? error;
   bool loading = false;
   DateTime? _rankingsLoaded, _historyLoaded;
 
@@ -54,10 +57,10 @@ class AppState extends ChangeNotifier {
       tournament = await _repo.fetchTournament();
       updatedAt = now;
       error = null;
-    } on FormatException catch (e) {
-      error = e.message;
+    } on FormatException {
+      error = LoadError.format;
     } catch (_) {
-      error = 'Keine Verbindung zur Datenquelle';
+      error = LoadError.connection;
     }
   }
 

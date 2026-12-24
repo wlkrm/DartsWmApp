@@ -9,6 +9,11 @@ Filtern und gefolgte Spieler.
     flutter run                # Android-Gerät oder Emulator
     flutter test
 
+## Sprachen
+
+Deutsch auf deutschen Geräten, sonst Englisch. Alle Texte stehen in
+`lib/ui/strings.dart`.
+
 ## Daten
 
 Alle Daten stammen aus der englischen Wikipedia (CC BY-SA 4.0):
@@ -37,6 +42,11 @@ sperren. Die App nennt dort https://github.com/wlkrm/DartsWmApp
 Siehe [User-Agent Policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy).
 
 ## Lizenz
+
+Die App zeigt die Lizenzen aller Bibliotheken unter „Datenquellen“ →
+„Open-Source-Lizenzen“. Die Android-Bibliotheken stehen in
+`licenses/android.txt`. Kommen neue dazu, dort ergänzen. Nach einem APK-Build
+listet sie `build/app/outputs/sdk-dependencies/release/sdkDependencies.txt`.
 
 Der Programmcode steht unter der [MIT-Lizenz](LICENSE). Die Wikipedia-Daten in
 `assets/` und `test/fixtures/` stehen unter

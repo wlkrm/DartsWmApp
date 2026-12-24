@@ -4,6 +4,7 @@ import '../app_state.dart';
 import 'common.dart';
 import 'matches_page.dart';
 import 'player_page.dart';
+import 'strings.dart';
 
 /// Alle Teilnehmer mit Suche.
 class PlayersPage extends StatefulWidget {
@@ -19,7 +20,7 @@ class _PlayersPageState extends State<PlayersPage> {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final t = state.tournament!;
+    final t = state.tournament!, s = S.of(context);
     final players = searchPlayers(state, _query);
     return PageWidth(
       child: Column(
@@ -27,10 +28,10 @@ class _PlayersPageState extends State<PlayersPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
             child: TextField(
-              decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.search),
-                hintText: 'Name suchen',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                hintText: s.searchName,
+                border: const OutlineInputBorder(),
               ),
               onChanged: (v) => setState(() => _query = v),
             ),
@@ -44,7 +45,7 @@ class _PlayersPageState extends State<PlayersPage> {
                   contentPadding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
                   title: PlayerLabel(p.key),
                   subtitle: Text(
-                    [?p.country, playerStanding(t, p.key)].join(' · '),
+                    [?p.country, s.standing(t, p.key)].join(' · '),
                   ),
                   trailing: FollowButton(p.key),
                   onTap: () => Navigator.of(context).push(
@@ -75,11 +76,8 @@ class FollowedPage extends StatelessWidget {
     // Wer noch im Turnier ist, steht oben.
     final sorted = [...keys.where((k) => !t.isOut(k)), ...keys.where(t.isOut)];
     if (sorted.isEmpty) {
-      return const Center(
-        child: EmptyHint(
-          Icons.star_border,
-          'Du folgst noch niemandem.\nTippe unter „Spieler“ auf den Stern.',
-        ),
+      return Center(
+        child: EmptyHint(Icons.star_border, S.of(context).followingNobody),
       );
     }
     return PageWidth(

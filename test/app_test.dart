@@ -6,6 +6,7 @@ import 'package:darts_wm/data/parser.dart';
 import 'package:darts_wm/data/repository.dart';
 import 'package:darts_wm/main.dart';
 import 'package:darts_wm/ui/matches_page.dart';
+import 'package:darts_wm/ui/strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -140,6 +141,8 @@ void main() {
       return s;
     }))!;
     expect(state.tournament!.rounds[1].every((m) => m.finished), isTrue);
+    tester.platformDispatcher.localesTestValue = const [Locale('de')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     await tester.pumpWidget(DartsApp(state: state));
     await tester.pumpAndSettle();
     // Startet bei Runde 3, Runde 1 und 2 liegen links davon.
@@ -154,43 +157,83 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  for (final size in const [Size(360, 740), Size(1280, 800)]) {
-    testWidgets('alle Ansichten bei ${size.width.toInt()} px', (tester) async {
+  for (final (size, lang) in const [
+    (Size(360, 740), 'de'),
+    (Size(1280, 800), 'de'),
+    (Size(360, 740), 'en'),
+    // Andere Sprachen fallen auf Englisch zurück.
+    (Size(1280, 800), 'fr'),
+  ]) {
+    testWidgets('alle Ansichten: ${size.width.toInt()} px, $lang', (
+      tester,
+    ) async {
+      final s = S(lang == 'de');
+      tester.platformDispatcher.localesTestValue = [Locale(lang)];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      // Auf Englisch darf kein deutscher Text übrig bleiben.
+      void checkLanguage() {
+        if (s.de) return;
+        final german = RegExp(
+          r'\b(Runde|Spiele?r?|Sieger?|Titel|Uhr|gegen|oder|offen|nicht|'
+          r'Alle|Baum|Viertel|Sätze|Satz|Weltmeister|Lizenz|WM|Stand)\b',
+        );
+        for (final w in tester.widgetList<RichText>(
+          find.byType(RichText, skipOffstage: false),
+        )) {
+          expect(w.text.toPlainText(), isNot(matches(german)));
+        }
+      }
+
       tester.view
         ..physicalSize = size
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final state = (await tester.runAsync(() async {
-        final s = await makeState();
-        await s.start();
-        return s;
+        final app = await makeState();
+        await app.start();
+        return app;
       }))!;
       await tester.pumpWidget(DartsApp(state: state));
       await tester.pumpAndSettle();
       expect(find.textContaining('(1)'), findsWidgets);
-      expect(find.textContaining('29.11.2026'), findsOneWidget);
+      expect(
+        find.textContaining(s.day(DateTime(2026, 11, 29))),
+        findsOneWidget,
+      );
 
-      await tester.tap(find.byTooltip('Datenquellen'));
+      await tester.tap(find.byTooltip(s.sources));
       await tester.pumpAndSettle();
-      expect(find.text('Lizenz CC BY-SA 4.0'), findsOneWidget);
-      await tester.tap(find.text('Schließen'));
+      expect(find.text(s.ccLicense), findsOneWidget);
+      checkLanguage();
+      final licenses = find.text(s.openSourceLicenses);
+      await tester.ensureVisible(licenses);
+      await tester.tap(licenses);
+      // Die Seite zeigt beim Laden eine endlose Animation.
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(LicensePage), findsOneWidget);
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(s.close));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Spiele'));
+      await tester.tap(find.text(s.matches));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Beendet'));
+      await tester.tap(find.text(s.finished));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Legs je Satz'), findsWidgets);
+      expect(find.textContaining(s.legsPerSet(const [])), findsWidgets);
+      checkLanguage();
 
-      await tester.tap(find.text('Spieler'));
+      await tester.tap(find.text(s.players));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Folgen').hitTestable().first);
+      await tester.tap(find.byTooltip(s.follow).hitTestable().first);
       await tester.pumpAndSettle();
       expect(state.followed, {'lukelittler'});
 
-      await tester.tap(find.text('Gefolgt'));
+      await tester.tap(find.text(s.following));
       await tester.pumpAndSettle();
-      expect(find.text('Nächstes Spiel'), findsOneWidget);
+      expect(find.text(s.nextMatch), findsOneWidget);
+      checkLanguage();
       expect(
         find.textContaining('Scott Williams', findRichText: true).hitTestable(),
         findsWidgets,
@@ -203,20 +246,23 @@ void main() {
             .first,
       );
       await tester.pumpAndSettle();
-      expect(find.text('Turnierstatistik'), findsOneWidget);
-      expect(find.text('Wikipedia-Profil'), findsOneWidget);
-      await tester.pageBack();
+      expect(find.text(s.statistics), findsOneWidget);
+      expect(find.text(s.wikipediaProfile), findsOneWidget);
+      checkLanguage();
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Historie'));
+      await tester.tap(find.text(s.history));
       await tester.pumpAndSettle();
-      expect(find.text('14 Titel'), findsOneWidget);
-      await tester.tap(find.text('Alle WMs'));
+      expect(find.text(s.titles(14)), findsOneWidget);
+      await tester.tap(find.text(s.allYears));
       await tester.pumpAndSettle();
-      expect(find.text('WM 2026'), findsOneWidget);
-      await tester.tap(find.text('9-Darter'));
+      expect(find.text(s.championship(2026)), findsOneWidget);
+      checkLanguage();
+      await tester.tap(find.text(s.nineDarters));
       await tester.pumpAndSettle();
-      expect(find.text('16 Neun-Darter bei der WM'), findsOneWidget);
+      expect(find.text(s.nineDarterCount(16)), findsOneWidget);
+      checkLanguage();
       await tester.pumpWidget(const SizedBox());
     });
   }

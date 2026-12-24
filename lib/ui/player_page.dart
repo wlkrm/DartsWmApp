@@ -1,16 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
-import '../data/models.dart';
 import 'common.dart';
-
-/// Kurzer Turnierstand, z. B. "Ausgeschieden in der 2. Runde".
-String playerStanding(Tournament t, String key) {
-  if (t.isChampion(key)) return 'Weltmeister';
-  final last = t.matchesOf(key).last;
-  if (t.isOut(key)) return 'Ausgeschieden: ${last.round.label}';
-  return 'Im Turnier: ${last.round.label}';
-}
+import 'strings.dart';
 
 class PlayerPage extends StatelessWidget {
   const PlayerPage(this.playerKey, {super.key});
@@ -19,7 +11,7 @@ class PlayerPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final t = state.tournament!;
+    final t = state.tournament!, s = S.of(context);
     final text = Theme.of(context).textTheme;
     final player = state.player(playerKey);
     final ranking = state.ranking(playerKey);
@@ -39,16 +31,11 @@ class PlayerPage extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
           children: [
             Text(
-              [?player.country, playerStanding(t, playerKey)].join(' · '),
+              [?player.country, s.standing(t, playerKey)].join(' · '),
               style: text.titleMedium,
             ),
             const SizedBox(height: 8),
-            Text(
-              ranking == null
-                  ? 'Kein Platz in der Order of Merit'
-                  : 'Order of Merit: Platz ${ranking.rank} · '
-                        '${_pounds(ranking.prizePounds)} Preisgeld',
-            ),
+            Text(ranking == null ? s.unranked : s.ranked(ranking)),
             const SizedBox(height: 16),
             if (wiki != null)
               Align(
@@ -56,18 +43,17 @@ class PlayerPage extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: () => openUrl(context, wiki),
                   icon: const Icon(Icons.open_in_new, size: 16),
-                  label: const Text('Wikipedia-Profil'),
+                  label: Text(s.wikipediaProfile),
                 ),
               ),
             const SizedBox(height: 32),
             NextMatch(playerKey),
             const SizedBox(height: 32),
-            Text('Turnierstatistik', style: text.titleMedium),
+            Text(s.statistics, style: text.titleMedium),
             const SizedBox(height: 16),
             StatsView(playerKey),
             const SizedBox(height: 32),
-            if (past.isNotEmpty)
-              Text('Bisherige Spiele', style: text.titleMedium),
+            if (past.isNotEmpty) Text(s.pastMatches, style: text.titleMedium),
             for (final m in past) MatchCard(m),
           ],
         ),
@@ -76,24 +62,19 @@ class PlayerPage extends StatelessWidget {
   }
 }
 
-String _pounds(int pounds) {
-  final digits = pounds.toString();
-  return '£${digits.replaceAllMapped(RegExp(r'\B(?=(\d{3})+$)'), (_) => '.')}';
-}
-
 class NextMatch extends StatelessWidget {
   const NextMatch(this.playerKey, {super.key});
   final String playerKey;
 
   @override
   Widget build(BuildContext context) {
-    final t = AppScope.of(context).tournament!;
+    final t = AppScope.of(context).tournament!, s = S.of(context);
     final next = t.nextMatch(playerKey);
-    if (next == null) return Text(playerStanding(t, playerKey));
+    if (next == null) return Text(s.standing(t, playerKey));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Nächstes Spiel', style: Theme.of(context).textTheme.titleSmall),
+        Text(s.nextMatch, style: Theme.of(context).textTheme.titleSmall),
         MatchCard(next),
       ],
     );
@@ -107,15 +88,16 @@ class StatsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context).tournament!.statsOf(playerKey);
-    if (s.played == 0) return const Text('Noch kein Spiel beendet.');
+    final strings = S.of(context);
+    if (s.played == 0) return Text(strings.noFinishedMatch);
     final mean = s.meanAverage, best = s.bestAverage;
     final text = Theme.of(context).textTheme;
     final values = [
-      ('Siege', '${s.won} von ${s.played}'),
-      ('Sätze', '${s.setsWon}:${s.setsLost}'),
-      ('Legs', '${s.legsWon}:${s.legsLost}'),
-      if (mean != null) ('Ø pro Spiel', formatNumber(mean)),
-      if (best != null) ('Bester Average', formatNumber(best)),
+      (strings.wins, strings.wonOf(s.won, s.played)),
+      (strings.sets, strings.score(s.setsWon, s.setsLost)),
+      (strings.legs, strings.score(s.legsWon, s.legsLost)),
+      if (mean != null) (strings.averagePerMatch, strings.number(mean)),
+      if (best != null) (strings.bestAverage, strings.number(best)),
     ];
     return Wrap(
       spacing: 32,

@@ -9,6 +9,7 @@ import 'common.dart';
 import 'history_page.dart';
 import 'matches_page.dart';
 import 'players_pages.dart';
+import 'strings.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -61,18 +62,18 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
+    final state = AppScope.of(context), s = S.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Darts WM 2026/27'),
+        title: Text(s.appTitle),
         actions: [
           IconButton(
-            tooltip: 'Datenquellen',
+            tooltip: s.sources,
             icon: const Icon(Icons.info_outline),
             onPressed: () => _showSources(context),
           ),
           IconButton(
-            tooltip: 'Aktualisieren',
+            tooltip: s.refresh,
             onPressed: state.loading ? null : state.refresh,
             icon: state.loading
                 ? const SizedBox.square(
@@ -90,10 +91,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   : Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        EmptyHint(Icons.cloud_off, state.error!),
+                        EmptyHint(Icons.cloud_off, s.error(state.error!)),
                         FilledButton(
                           onPressed: state.refresh,
-                          child: const Text('Erneut versuchen'),
+                          child: Text(s.retry),
                         ),
                       ],
                     ),
@@ -118,84 +119,82 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: const [
+        destinations: [
           NavigationDestination(
             icon: Icon(Icons.account_tree_outlined),
-            label: 'Baum',
+            label: s.bracket,
           ),
           NavigationDestination(
             icon: Icon(Icons.scoreboard_outlined),
-            label: 'Spiele',
+            label: s.matches,
           ),
           NavigationDestination(
             icon: Icon(Icons.star_border),
             selectedIcon: Icon(Icons.star),
-            label: 'Gefolgt',
+            label: s.following,
           ),
           NavigationDestination(
             icon: Icon(Icons.people_outline),
-            label: 'Spieler',
+            label: s.players,
           ),
           NavigationDestination(
             icon: Icon(Icons.emoji_events_outlined),
             selectedIcon: Icon(Icons.emoji_events),
-            label: 'Historie',
+            label: s.history,
           ),
         ],
       ),
     );
   }
 
-  void _showSources(BuildContext context) => showDialog<void>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('Datenquellen'),
-      content: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'Alle Daten stammen von den Autorinnen und Autoren der '
-              'englischen Wikipedia und stehen unter CC BY-SA 4.0. Die App '
-              'liest sie aus, übersetzt sie teilweise und berechnet daraus '
-              'Statistiken. Die so bearbeiteten Daten stehen unter derselben '
-              'Lizenz.',
-            ),
-            const SizedBox(height: 8),
-            for (final (label, url) in [
-              ('Turnier und Ergebnisse', wikiPage(Repository.page)),
-              ('Historie', wikiPage(Repository.historyPage)),
-              ('Order of Merit', wikiPage(Repository.rankingsPage)),
-              (
-                'Lizenz CC BY-SA 4.0',
-                Uri.https('creativecommons.org', '/licenses/by-sa/4.0/deed.de'),
-              ),
-            ])
+  void _showSources(BuildContext context) {
+    final s = S.of(context);
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(s.sources),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(s.sourcesIntro),
+              const SizedBox(height: 8),
+              for (final (label, url) in [
+                (s.sourceTournament, wikiPage(Repository.page)),
+                (s.history, wikiPage(Repository.historyPage)),
+                ('Order of Merit', wikiPage(Repository.rankingsPage)),
+                (s.ccLicense, s.ccLicenseUrl),
+              ])
+                TextButton.icon(
+                  onPressed: () => openUrl(context, url),
+                  icon: const Icon(Icons.open_in_new, size: 16),
+                  label: Text(label),
+                ),
+              const SizedBox(height: 8),
+              Text(s.sourcesNote),
+              const SizedBox(height: 8),
               TextButton.icon(
-                onPressed: () => openUrl(context, url),
-                icon: const Icon(Icons.open_in_new, size: 16),
-                label: Text(label),
+                onPressed: () => showLicensePage(
+                  context: context,
+                  applicationName: s.appTitle,
+                  applicationLegalese: s.codeLicense,
+                ),
+                icon: const Icon(Icons.description_outlined, size: 16),
+                label: Text(s.openSourceLicenses),
               ),
-            const SizedBox(height: 8),
-            const Text(
-              'Ergebnisse erscheinen, sobald sie in der Wikipedia eingetragen '
-              'sind, meist kurz nach Spielende. Die Order of Merit enthält '
-              'das Preisgeld dieser WM noch nicht. Wer dort nicht geführt '
-              'wird, hat statt der Platzierung einen Strich.\n\n'
-              'Die App ist kein Angebot der PDC oder der Wikimedia Foundation.',
-            ),
-          ],
+            ],
+          ),
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(s.close),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Schließen'),
-        ),
-      ],
-    ),
-  );
+    );
+  }
 }
 
 /// Zeigt, wie alt Ergebnisse und Rangliste sind.
@@ -206,14 +205,11 @@ class _Freshness extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final colors = Theme.of(context).colorScheme;
-    final at = state.updatedAt, r = state.rankings;
-    String stamp(DateTime t) => sameDay(t, state.now)
-        ? '${formatTime(t)} Uhr'
-        : '${formatDay(t)}, ${formatTime(t)} Uhr';
+    final at = state.updatedAt, r = state.rankings, s = S.of(context);
     final parts = [
-      if (state.error != null) state.error!,
-      if (at != null) 'Ergebnisse: ${stamp(at)}',
-      if (r != null) '(Order of Merit): Stand ${formatDay(r.asOf)}',
+      if (state.error != null) s.error(state.error!),
+      if (at != null) s.resultsAt(at, state.now),
+      if (r != null) s.rankingAt(r.asOf),
     ];
     return Container(
       width: double.infinity,

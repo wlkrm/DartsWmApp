@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:darts_wm/data/models.dart';
 import 'package:darts_wm/data/parser.dart';
+import 'package:darts_wm/ui/strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -103,7 +104,11 @@ void main() {
     expect(littler.lostFinals, [2024]);
 
     expect(h.nineDarters.length, 16);
-    expect(h.nineDarters.last.round, 'Viertelfinale');
+    final round = h.nineDarters.last.round;
+    expect(const S(true).pastRound(round), 'Viertelfinale');
+    expect(const S(false).pastRound(round), 'Quarter-final');
+    expect(const S(true).pastRound('2nd Round'), '2. Runde');
+    expect(const S(false).pastRound('2nd Round'), 'Round 2');
     expect(h.nineDarters.where((n) => n.won).length, 7);
 
     final snap = parseHistory(

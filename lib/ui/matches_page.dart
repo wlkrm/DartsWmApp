@@ -3,14 +3,18 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../data/models.dart';
 import 'common.dart';
+import 'strings.dart';
 
 enum MatchPhase {
-  current('Aktuell'),
-  past('Beendet'),
-  upcoming('Kommend');
+  current,
+  past,
+  upcoming;
 
-  const MatchPhase(this.label);
-  final String label;
+  String label(S s) => switch (this) {
+    current => s.current,
+    past => s.finished,
+    upcoming => s.upcoming,
+  };
 }
 
 /// Filter für die Spieleliste. Alle Bedingungen gelten gemeinsam.
@@ -104,7 +108,7 @@ class _MatchesPageState extends State<MatchesPage> {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final t = state.tournament!;
+    final t = state.tournament!, s = S.of(context);
     List<DartsMatch> list(MatchPhase p, MatchFilter f) =>
         f.apply(t, p, state.followed, state.now);
     // An spielfreien Tagen mit den nächsten Partien beginnen.
@@ -134,8 +138,8 @@ class _MatchesPageState extends State<MatchesPage> {
         _country != null;
 
     String group(DartsMatch m) => m.sessionStart == null
-        ? '${m.round.label} · ${matchWhen(t, m)}'
-        : matchWhen(t, m);
+        ? '${s.round(m.round)} · ${s.matchWhen(t, m)}'
+        : s.matchWhen(t, m);
 
     return PageWidth(
       child: RefreshIndicator(
@@ -150,13 +154,14 @@ class _MatchesPageState extends State<MatchesPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SegmentedButton<MatchPhase>(
+                      showSelectedIcon: false,
                       segments: [
                         for (final p in MatchPhase.values)
-                          ButtonSegment(value: p, label: Text(p.label)),
+                          ButtonSegment(value: p, label: Text(p.label(s))),
                       ],
                       selected: {phase},
-                      onSelectionChanged: (s) =>
-                          setState(() => _phase = s.single),
+                      onSelectionChanged: (v) =>
+                          setState(() => _phase = v.single),
                     ),
                     const SizedBox(height: 16),
                     Wrap(
@@ -171,23 +176,23 @@ class _MatchesPageState extends State<MatchesPage> {
                           ),
                         ActionChip(
                           avatar: const Icon(Icons.person_search, size: 18),
-                          label: const Text('Beteiligung'),
+                          label: Text(s.involving),
                           onPressed: _pickPlayer,
                         ),
                         FilterChip(
-                          label: const Text('Nur gefolgte'),
+                          label: Text(s.onlyFollowed),
                           selected: _onlyFollowed,
                           onSelected: (v) => setState(() => _onlyFollowed = v),
                         ),
                         _menu<Round>(
-                          'Alle Runden',
+                          s.allRounds,
                           _round,
                           Round.values,
-                          (r) => r.label,
+                          s.round,
                           (r) => _round = r,
                         ),
                         _menu<String>(
-                          'Alle Nationen',
+                          s.allNations,
                           _country,
                           countries,
                           (c) => c,
@@ -201,7 +206,7 @@ class _MatchesPageState extends State<MatchesPage> {
                               _round = null;
                               _country = null;
                             }),
-                            child: const Text('Filter löschen'),
+                            child: Text(s.clearFilters),
                           ),
                       ],
                     ),
@@ -214,8 +219,8 @@ class _MatchesPageState extends State<MatchesPage> {
                 child: EmptyHint(
                   Icons.filter_alt_off,
                   filtered
-                      ? 'Keine Spiele unter „${phase.label}“ passen zu den Filtern.'
-                      : 'Unter „${phase.label}“ gibt es gerade keine Spiele.',
+                      ? s.noFilteredMatches(phase.label(s))
+                      : s.noMatches(phase.label(s)),
                 ),
               ),
             SliverPadding(
@@ -288,8 +293,9 @@ class _PlayerPickerState extends State<_PlayerPicker> {
   @override
   Widget build(BuildContext context) {
     final players = searchPlayers(AppScope.of(context), _query);
+    final s = S.of(context);
     return AlertDialog(
-      title: const Text('Spiele mit …'),
+      title: Text(s.matchesWith),
       content: SizedBox(
         width: 420,
         height: 460,
@@ -297,9 +303,9 @@ class _PlayerPickerState extends State<_PlayerPicker> {
           children: [
             TextField(
               autofocus: true,
-              decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.search),
-                hintText: 'Name suchen',
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                hintText: s.searchName,
               ),
               onChanged: (v) => setState(() => _query = v),
             ),

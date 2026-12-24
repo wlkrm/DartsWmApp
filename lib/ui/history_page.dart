@@ -4,14 +4,18 @@ import '../app_state.dart';
 import '../data/models.dart';
 import 'common.dart';
 import 'player_page.dart';
+import 'strings.dart';
 
 enum _View {
-  champions('Weltmeister'),
-  years('Alle WMs'),
-  nineDarters('9-Darter');
+  champions,
+  years,
+  nineDarters;
 
-  const _View(this.label);
-  final String label;
+  String label(S s) => switch (this) {
+    champions => s.champions,
+    years => s.allYears,
+    nineDarters => s.nineDarters,
+  };
 }
 
 /// Frühere Weltmeisterschaften: Rekordsieger, alle Finals und Neun-Darter.
@@ -31,7 +35,7 @@ class _HistoryPageState extends State<HistoryPage> {
     if (history == null) {
       return const Center(child: CircularProgressIndicator());
     }
-    final text = Theme.of(context).textTheme;
+    final text = Theme.of(context).textTheme, s = S.of(context);
     final records = history.records;
     final champions = records.where((r) => r.titles.isNotEmpty);
     final others = records.where((r) => r.titles.isEmpty);
@@ -51,24 +55,24 @@ class _HistoryPageState extends State<HistoryPage> {
             showSelectedIcon: false,
             segments: [
               for (final v in _View.values)
-                ButtonSegment(value: v, label: Text(v.label)),
+                ButtonSegment(value: v, label: Text(v.label(s))),
             ],
             selected: {_view},
-            onSelectionChanged: (s) => setState(() => _view = s.single),
+            onSelectionChanged: (v) => setState(() => _view = v.single),
           ),
           ...switch (_view) {
             _View.champions => [
-              heading('Weltmeister seit ${history.finals.last.year}'),
+              heading(s.championsSince(history.finals.last.year)),
               for (final r in champions) _RecordCard(r),
-              heading('Finalisten ohne Titel'),
+              heading(s.finalistsWithoutTitle),
               for (final r in others) _RecordCard(r),
             ],
             _View.years => [
-              heading('${history.finals.length} PDC-Weltmeisterschaften'),
+              heading(s.championshipCount(history.finals.length)),
               for (final f in history.finals) _FinalCard(f),
             ],
             _View.nineDarters => [
-              heading('${history.nineDarters.length} Neun-Darter bei der WM'),
+              heading(s.nineDarterCount(history.nineDarters.length)),
               for (final n in history.nineDarters) _NineDarterCard(n),
             ],
           },
@@ -135,7 +139,7 @@ class _RecordCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
+    final text = Theme.of(context).textTheme, s = S.of(context);
     final n = record.titles.length;
     return _HistoryCard(
       child: Column(
@@ -144,16 +148,13 @@ class _RecordCard extends StatelessWidget {
           Row(
             children: [
               Expanded(child: _Name(record.name, bold: n > 0)),
-              if (n > 0) Text('$n Titel', style: text.titleMedium),
+              if (n > 0) Text(s.titles(n), style: text.titleMedium),
             ],
           ),
-          if (n > 0) Text('Gewonnen: ${record.titles.join(', ')}'),
+          if (n > 0) Text(s.wonYears(record.titles)),
           if (record.lostFinals.isNotEmpty) ...[
             const SizedBox(height: 6),
-            Text(
-              'Finale verloren: ${record.lostFinals.join(', ')}',
-              style: text.bodySmall,
-            ),
+            Text(s.lostFinals(record.lostFinals), style: text.bodySmall),
           ],
         ],
       ),
@@ -167,11 +168,11 @@ class _FinalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
+    final text = Theme.of(context).textTheme, s = S.of(context);
     Widget side(String name, double? avg, int score, bool won) => Row(
       children: [
         Expanded(child: _Name(name, bold: won)),
-        if (avg != null) Text('Ø ${formatNumber(avg)}', style: text.bodySmall),
+        if (avg != null) Text(s.average(avg), style: text.bodySmall),
         SizedBox(
           width: 32,
           child: Text(
@@ -190,10 +191,13 @@ class _FinalCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text('WM ${result.year}', style: text.titleSmall),
+                child: Text(
+                  s.championship(result.year),
+                  style: text.titleSmall,
+                ),
               ),
               IconButton(
-                tooltip: 'WM ${result.year} auf Wikipedia öffnen',
+                tooltip: s.openChampionship(result.year),
                 visualDensity: VisualDensity.compact,
                 icon: const Icon(Icons.open_in_new, size: 16),
                 onPressed: () => openUrl(
@@ -224,13 +228,12 @@ class _NineDarterCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'WM ${nine.year} · ${nine.round}',
+          '${S.of(context).championship(nine.year)} · '
+          '${S.of(context).pastRound(nine.round)}',
           style: Theme.of(context).textTheme.bodySmall,
         ),
         _Name(nine.player, bold: true),
-        Text(
-          'gegen ${nine.opponent}, Spiel ${nine.won ? 'gewonnen' : 'verloren'}',
-        ),
+        Text(S.of(context).nineDarterResult(nine)),
       ],
     ),
   );

@@ -314,7 +314,7 @@ History parseHistory(String apiJson) {
     nines.add(
       NineDarter(
         int.parse(link[2]!),
-        _roundName(link[3]!),
+        link[3]!,
         _entry(flags[0][0]!).name!,
         _entry(flags[1][0]!).name!,
         row.substring(flags[1].end).contains('Won'),
@@ -322,18 +322,6 @@ History parseHistory(String apiJson) {
     );
   }
   return History(finals, nines.reversed.toList());
-}
-
-String _roundName(String english) {
-  final s = english.trim().toLowerCase();
-  final n = RegExp(r'^(\d)\w* round').firstMatch(s);
-  if (n != null) return '${n[1]}. Runde';
-  return switch (s) {
-    'quarter-final' => 'Viertelfinale',
-    'semi-final' => 'Halbfinale',
-    'final' => 'Finale',
-    _ => english.trim(),
-  };
 }
 
 /// Order of Merit aus dem Lua-Datenmodul der Wikipedia.

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../data/models.dart';
 import 'common.dart';
+import 'strings.dart';
 
 class BracketPage extends StatefulWidget {
   const BracketPage({super.key});
@@ -61,7 +62,7 @@ class _BracketPageState extends State<BracketPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppScope.of(context).tournament!;
+    final t = AppScope.of(context).tournament!, s = S.of(context);
     _showCurrentRound(t);
     final from = _from;
     final to = _quarter == 0 ? Round.last : Round.quarter;
@@ -93,7 +94,7 @@ class _BracketPageState extends State<BracketPage> {
             children: [
               for (var q = 0; q <= 4; q++)
                 ChoiceChip(
-                  label: Text(q == 0 ? 'Ganzer Baum' : 'Viertel $q'),
+                  label: Text(q == 0 ? s.wholeBracket : s.quarter(q)),
                   selected: _quarter == q,
                   onSelected: (_) => _change(() => _quarter = q),
                 ),
@@ -106,7 +107,7 @@ class _BracketPageState extends State<BracketPage> {
                     DropdownMenuItem(
                       value: r,
                       child: Text(
-                        r == Round.first ? 'Alle Runden' : 'ab ${r.label}',
+                        r == Round.first ? s.allRounds : s.fromRound(r),
                       ),
                     ),
                 ],
@@ -174,13 +175,13 @@ class _RoundHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
+    final text = Theme.of(context).textTheme, s = S.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(round.label, style: text.titleSmall),
+        Text(s.round(round), style: text.titleSmall),
         Text(
-          '${roundWindow(tournament, round)} · ${round.setsToWin} Gewinnsätze',
+          '${s.roundWindow(tournament, round)} · ${s.setsToWin(round.setsToWin)}',
           style: text.bodySmall,
         ),
       ],

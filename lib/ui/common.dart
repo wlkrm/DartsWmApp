@@ -4,63 +4,16 @@ import 'package:url_launcher/url_launcher.dart';
 import '../app_state.dart';
 import '../data/models.dart';
 import 'player_page.dart';
-
-const _weekdays = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
-
-String _two(int n) => n.toString().padLeft(2, '0');
-
-String formatDay(DateTime t) {
-  final d = t.toLocal();
-  return '${_weekdays[d.weekday - 1]}, ${d.day}.${d.month}.${d.year}';
-}
-
-String formatTime(DateTime t) {
-  final d = t.toLocal();
-  return '${_two(d.hour)}:${_two(d.minute)}';
-}
-
-String formatNumber(double v, [int digits = 2]) =>
-    v.toStringAsFixed(digits).replaceAll('.', ',');
-
-bool sameDay(DateTime a, DateTime b) {
-  final x = a.toLocal(), y = b.toLocal();
-  return x.year == y.year && x.month == y.month && x.day == y.day;
-}
-
-/// "27.12. – 29.12." für Partien ohne festen Termin.
-String roundWindow(Tournament t, Round round) {
-  final d = t.roundDates[round];
-  if (d == null) return 'Termin offen';
-  String day(DateTime t) => '${t.toLocal().day}.${t.toLocal().month}.';
-  final a = day(d.$1), b = day(d.$2);
-  return a == b ? a : '$a – $b';
-}
-
-/// Termin einer Partie. Feste Uhrzeiten gibt es nur für Sessions.
-String matchWhen(Tournament t, DartsMatch m) {
-  final start = m.sessionStart;
-  return start == null
-      ? '${roundWindow(t, m.round)} · genauer Termin offen'
-      : '${formatDay(start)} · Session ab ${formatTime(start)} Uhr';
-}
-
-String? statusLabel(MatchStatus s) => switch (s) {
-  MatchStatus.live => 'Läuft',
-  MatchStatus.sessionRunning => 'Session läuft',
-  MatchStatus.resultPending => 'Ergebnis ausstehend',
-  _ => null,
-};
+import 'strings.dart';
 
 Future<void> openUrl(BuildContext context, Uri url) async {
-  final messenger = ScaffoldMessenger.of(context);
+  final messenger = ScaffoldMessenger.of(context), s = S.of(context);
   var ok = false;
   try {
     ok = await launchUrl(url, mode: LaunchMode.externalApplication);
   } catch (_) {}
   if (!ok) {
-    messenger.showSnackBar(
-      SnackBar(content: Text('Link lässt sich nicht öffnen: $url')),
-    );
+    messenger.showSnackBar(SnackBar(content: Text(s.cannotOpen(url))));
   }
 }
 
@@ -125,7 +78,7 @@ class PlayerLabel extends StatelessWidget {
               : name,
         ),
         Tooltip(
-          message: 'Profil von ${player.name} öffnen',
+          message: S.of(context).openProfile(player.name),
           child: InkWell(
             onTap: () => openUrl(context, url),
             customBorder: const CircleBorder(),
@@ -149,18 +102,19 @@ class OpenOpponent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
     final style = Theme.of(context).textTheme.bodyMedium!
         .copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
     final feeder = AppScope.of(context).tournament!.feeder(match, side);
     if (compact || feeder == null || !feeder.known) {
-      return Text('offen', style: style);
+      return Text(s.open, style: style);
     }
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text('Sieger aus ', style: style),
+        Text(s.winnerOf, style: style),
         PlayerLabel(feeder.players[0]!),
-        Text(' oder ', style: style),
+        Text(s.or, style: style),
         PlayerLabel(feeder.players[1]!),
       ],
     );
@@ -178,7 +132,7 @@ class FollowButton extends StatelessWidget {
     return IconButton(
       icon: Icon(on ? Icons.star : Icons.star_border),
       color: on ? Theme.of(context).colorScheme.primary : null,
-      tooltip: on ? 'Nicht mehr folgen' : 'Folgen',
+      tooltip: on ? S.of(context).unfollow : S.of(context).follow,
       onPressed: () => state.toggleFollow(playerKey),
     );
   }
@@ -195,8 +149,9 @@ class MatchCard extends StatelessWidget {
     final state = AppScope.of(context);
     final text = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
+    final strings = S.of(context), round = strings.round(match.round);
     final muted = text.bodySmall!.copyWith(color: colors.onSurfaceVariant);
-    final status = statusLabel(match.status(state.now));
+    final status = strings.status(match.status(state.now));
 
     Widget side(int s) {
       final key = match.players[s];
@@ -212,7 +167,7 @@ class MatchCard extends StatelessWidget {
                   : PlayerLabel(key, bold: won, style: text.bodyLarge),
             ),
           ),
-          if (avg != null) Text('Ø ${formatNumber(avg)}', style: muted),
+          if (avg != null) Text(strings.average(avg), style: muted),
           SizedBox(
             width: 32,
             child: Text(
@@ -239,8 +194,8 @@ class MatchCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     showWhen
-                        ? '${match.round.label} · ${matchWhen(state.tournament!, match)}'
-                        : match.round.label,
+                        ? '$round · ${strings.matchWhen(state.tournament!, match)}'
+                        : round,
                     style: muted,
                   ),
                 ),
@@ -260,10 +215,7 @@ class MatchCard extends StatelessWidget {
             side(1),
             if (match.sets.isNotEmpty) ...[
               const SizedBox(height: 12),
-              Text(
-                'Legs je Satz: ${match.sets.map((s) => '${s.$1}:${s.$2}').join('   ')}',
-                style: muted,
-              ),
+              Text(strings.legsPerSet(match.sets), style: muted),
             ],
           ],
         ),

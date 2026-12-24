@@ -63,6 +63,9 @@ flutter:
   assets:
     - assets/rankings_snapshot.json
     - assets/history_snapshot.json
+  # Android-Bibliotheken, die Flutter nicht selbst in die Lizenzliste aufnimmt.
+  licenses:
+    - licenses/android.txt
 
   # To add assets to your application, add an assets section, like this:
   # assets:

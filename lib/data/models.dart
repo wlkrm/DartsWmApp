@@ -72,16 +72,15 @@ String playerKey(String name) {
 const _aliases = {'robertowen': 'robowen'};
 
 enum Round {
-  first('1. Runde', 3),
-  second('2. Runde', 3),
-  third('3. Runde', 4),
-  fourth('Achtelfinale', 4),
-  quarter('Viertelfinale', 5),
-  semi('Halbfinale', 6),
-  last('Finale', 7);
+  first(3),
+  second(3),
+  third(4),
+  fourth(4),
+  quarter(5),
+  semi(6),
+  last(7);
 
-  const Round(this.label, this.setsToWin);
-  final String label;
+  const Round(this.setsToWin);
   final int setsToWin;
 
   int get matchCount => 64 >> index;
@@ -251,7 +250,10 @@ class PastFinal {
 class NineDarter {
   const NineDarter(this.year, this.round, this.player, this.opponent, this.won);
   final int year;
-  final String round, player, opponent;
+
+  /// Rundenname, wie er in der Wikipedia steht.
+  final String round;
+  final String player, opponent;
 
   /// Ob der Werfer die Partie gewonnen hat.
   final bool won;

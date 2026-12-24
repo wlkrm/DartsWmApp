@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app_state.dart';
 import 'data/repository.dart';
 import 'ui/home.dart';
+import 'ui/strings.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,7 +28,9 @@ class DartsApp extends StatelessWidget {
   Widget build(BuildContext context) => AppScope(
     state: state,
     child: MaterialApp(
-      title: 'Darts WM 2026/27',
+      onGenerateTitle: (context) => S.of(context).appTitle,
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      supportedLocales: S.locales,
       debugShowCheckedModeBanner: false,
       theme: _theme(Brightness.light),
       darkTheme: _theme(Brightness.dark),
