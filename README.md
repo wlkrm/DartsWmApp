@@ -44,16 +44,19 @@ See the [User-Agent Policy](https://foundation.wikimedia.org/wiki/Policy:Wikimed
 
 ## Releases
 
-GitHub Actions tests every push to `main`. A version tag also builds the APK
-and publishes a release. Update `version` in `pubspec.yaml` and
-`.github/release-notes.md`, commit, then:
+GitHub Actions only runs the tests. Releases are built locally: update
+`version` in `pubspec.yaml` and `.github/release-notes.md`, commit, then (with
+the GitHub CLI signed in):
 
+    flutter build apk --release
+    cp build/app/outputs/flutter-apk/app-release.apk WorldDarts-1.2.0.apk
     git tag v1.2.0
     git push origin main v1.2.0
+    gh release create v1.2.0 WorldDarts-1.2.0.apk --verify-tag --title "World Darts 1.2.0" --notes-file .github/release-notes.md
 
-To let users update without reinstalling, every release needs the same signing
-key. Add these repository secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`,
-`KEY_ALIAS` and `KEY_PASSWORD`. Without them, each build uses a new debug key.
+The APK is signed with the debug key of the build machine
+(`~/.android/debug.keystore`). Keep that file: users can only update without
+reinstalling if every release has the same key.
 
 ## Licence
 
