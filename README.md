@@ -42,6 +42,19 @@ without it. The app states https://github.com/wlkrm/DartsWmApp
 
 See the [User-Agent Policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy).
 
+## Releases
+
+GitHub Actions tests every push to `main`. A version tag also builds the APK
+and publishes a release. Update `version` in `pubspec.yaml` and
+`.github/release-notes.md`, commit, then:
+
+    git tag v1.2.0
+    git push origin main v1.2.0
+
+To let users update without reinstalling, every release needs the same signing
+key. Add these repository secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`,
+`KEY_ALIAS` and `KEY_PASSWORD`. Without them, each build uses a new debug key.
+
 ## Licence
 
 The source code is licensed under the [MIT License](LICENSE). The Wikipedia
