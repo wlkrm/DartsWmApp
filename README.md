@@ -35,3 +35,9 @@ sperren. Die App nennt dort https://github.com/wlkrm/DartsWmApp
 (`Repository.userAgent`). Das Repo muss öffentlich erreichbar sein.
 
 Siehe [User-Agent Policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy).
+
+## Lizenz
+
+Der Programmcode steht unter der [MIT-Lizenz](LICENSE). Die Wikipedia-Daten in
+`assets/` und `test/fixtures/` stehen unter
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de).
