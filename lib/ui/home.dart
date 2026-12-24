@@ -65,14 +65,35 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     final state = AppScope.of(context), s = S.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(s.appTitle),
+        // Shrink instead of truncating on narrow phones.
+        title: FittedBox(fit: BoxFit.scaleDown, child: Text(s.appTitle)),
         actions: [
+          PopupMenuButton<String>(
+            tooltip: s.language,
+            icon: const Icon(Icons.language),
+            // An empty value, because null means "cancelled" in the menu.
+            onSelected: (v) => state.setLanguage(v.isEmpty ? null : v),
+            itemBuilder: (_) => [
+              for (final (code, label) in [
+                ('', s.deviceLanguage),
+                ('de', 'Deutsch'),
+                ('en', 'English'),
+              ])
+                CheckedPopupMenuItem(
+                  value: code,
+                  checked: (state.language ?? '') == code,
+                  child: Text(label),
+                ),
+            ],
+          ),
           IconButton(
+            visualDensity: VisualDensity.compact,
             tooltip: s.sources,
             icon: const Icon(Icons.info_outline),
             onPressed: () => _showSources(context),
           ),
           IconButton(
+            visualDensity: VisualDensity.compact,
             tooltip: s.refresh,
             onPressed: state.loading ? null : state.refresh,
             icon: state.loading

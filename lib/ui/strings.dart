@@ -36,6 +36,9 @@ class S {
     ),
   };
 
+  String get language => _t('Sprache', 'Language');
+  String get deviceLanguage => _t('Gerätesprache', 'Device language');
+
   // Navigation
   String get bracket => _t('Baum', 'Bracket');
   String get matches => _t('Spiele', 'Matches');

@@ -11,11 +11,15 @@ enum LoadError { connection, format }
 class AppState extends ChangeNotifier {
   AppState(this._repo, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now,
-      followed = _repo.followed;
+      followed = _repo.followed,
+      language = _repo.language;
 
   final Repository _repo;
   final DateTime Function() _clock;
   final Set<String> followed;
+
+  /// Selected language code, null = device language.
+  String? language;
 
   Tournament? tournament;
   RankingTable? rankings;
@@ -95,6 +99,12 @@ class AppState extends ChangeNotifier {
   void toggleFollow(String key) {
     if (!followed.remove(key)) followed.add(key);
     _repo.saveFollowed(followed);
+    notifyListeners();
+  }
+
+  void setLanguage(String? code) {
+    language = code;
+    _repo.saveLanguage(code);
     notifyListeners();
   }
 

@@ -31,6 +31,12 @@ class Repository {
   Future<void> saveFollowed(Set<String> keys) =>
       _prefs.setStringList('followed', keys.toList());
 
+  /// Selected language code, null = device language.
+  String? get language => _prefs.getString('language');
+  Future<void> saveLanguage(String? code) => code == null
+      ? _prefs.remove('language')
+      : _prefs.setString('language', code);
+
   Future<String> _get(Uri uri) async {
     final response = await _client
         // Browsers do not allow a custom user agent.

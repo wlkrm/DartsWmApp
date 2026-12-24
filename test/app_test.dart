@@ -133,6 +133,44 @@ void main() {
     );
   });
 
+  testWidgets('language choice applies immediately and is remembered', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(360, 740)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.localesTestValue = const [Locale('de')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    Future<AppState> load() async => (await tester.runAsync(() async {
+      final s = await makeState();
+      await s.start();
+      return s;
+    }))!;
+    Future<void> choose(String tooltip, String item) async {
+      await tester.tap(find.byTooltip(tooltip));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(CheckedPopupMenuItem<String>, item));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.pumpWidget(DartsApp(state: await load()));
+    await tester.pumpAndSettle();
+    expect(find.text('Baum'), findsOneWidget);
+    await choose('Sprache', 'English');
+    expect(find.text('Bracket'), findsOneWidget);
+
+    // Restart
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(DartsApp(state: await load()));
+    await tester.pumpAndSettle();
+    expect(find.text('Bracket'), findsOneWidget);
+    await choose('Language', 'Device language');
+    expect(find.text('Baum'), findsOneWidget);
+    expect((await load()).language, isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('finished rounds stay in the bracket', (tester) async {
     tester.view
       ..physicalSize = const Size(360, 740)

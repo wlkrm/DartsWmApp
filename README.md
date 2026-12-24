@@ -12,8 +12,8 @@ Wikimedia Foundation.
 
 ## Languages
 
-German on German devices, English otherwise. All texts are in
-`lib/ui/strings.dart`.
+German on German devices, English otherwise. The globe icon sets a fixed
+language. All texts are in `lib/ui/strings.dart`.
 
 ## Data
 

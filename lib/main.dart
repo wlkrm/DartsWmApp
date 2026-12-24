@@ -27,14 +27,19 @@ class DartsApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppScope(
     state: state,
-    child: MaterialApp(
-      onGenerateTitle: (context) => S.of(context).appTitle,
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      supportedLocales: S.locales,
-      debugShowCheckedModeBanner: false,
-      theme: _theme(Brightness.light),
-      darkTheme: _theme(Brightness.dark),
-      home: const HomePage(),
+    child: ListenableBuilder(
+      listenable: state,
+      builder: (context, home) => MaterialApp(
+        onGenerateTitle: (context) => S.of(context).appTitle,
+        locale: state.language == null ? null : Locale(state.language!),
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: S.locales,
+        debugShowCheckedModeBanner: false,
+        theme: _theme(Brightness.light),
+        darkTheme: _theme(Brightness.dark),
+        home: home,
+      ),
+      child: const HomePage(),
     ),
   );
 }
