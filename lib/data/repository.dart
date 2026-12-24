@@ -8,7 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'models.dart';
 import 'parser.dart';
 
-/// Lädt die Rohdaten und merkt sich den letzten Stand für den Offline-Fall.
+/// Loads the raw data and keeps the latest copy for offline use.
 class Repository {
   Repository(this._prefs, {http.Client? client})
     : _client = client ?? http.Client();
@@ -20,7 +20,7 @@ class Repository {
   static const rankingsPage = 'Module:DartsRankings/data/PDC Rankings';
   static const _rankKey = 'rank_json', _rankTimeKey = 'rank_time';
 
-  /// Wikimedia verlangt eine Kontaktangabe im User-Agent.
+  /// Wikimedia requires contact information in the user agent.
   static const userAgent =
       'DartsWmApp/1.0 (https://github.com/wlkrm/DartsWmApp)';
 
@@ -33,7 +33,7 @@ class Repository {
 
   Future<String> _get(Uri uri) async {
     final response = await _client
-        // Browser erlauben keinen eigenen User-Agent.
+        // Browsers do not allow a custom user agent.
         .get(
           uri,
           headers: {kIsWeb ? 'Api-User-Agent' : 'User-Agent': userAgent},
@@ -75,7 +75,7 @@ class Repository {
     return result;
   }
 
-  /// Zuletzt geladene, sonst mitgelieferte Historie.
+  /// Last loaded history, or the bundled one.
   Future<History> fallbackHistory() async {
     final json = _prefs.getString(_historyKey);
     if (json != null) {
@@ -95,9 +95,9 @@ class Repository {
     return result;
   }
 
-  /// Zuletzt geladene, sonst mitgelieferte Rangliste.
+  /// Last loaded ranking, or the bundled one.
   Future<RankingTable> fallbackRankings() async {
-    // Frühere Versionen haben hier eine Seite von dartsrankings.com abgelegt.
+    // Earlier versions stored a page from dartsrankings.com here.
     await _prefs.remove('rank_html');
     final json = _prefs.getString(_rankKey);
     if (json != null) {
@@ -122,7 +122,7 @@ class Repository {
       await _prefs.setString(key, value);
       await _prefs.setString(timeKey, DateTime.now().toIso8601String());
     } catch (_) {
-      // Ein voller Speicher darf die Anzeige nicht verhindern.
+      // Full storage must not prevent the data from being shown.
     }
   }
 }

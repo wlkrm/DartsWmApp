@@ -1,2 +1,2 @@
-# Flutter erkennt die Einträge nur mit LF-Zeilenenden.
+# Flutter only recognises the entries with LF line endings.
 licenses/*.txt text eol=lf

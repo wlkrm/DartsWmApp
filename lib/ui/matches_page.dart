@@ -17,7 +17,7 @@ enum MatchPhase {
   };
 }
 
-/// Filter für die Spieleliste. Alle Bedingungen gelten gemeinsam.
+/// Filter for the match list. All conditions apply together.
 class MatchFilter {
   const MatchFilter({
     this.players = const {},
@@ -42,7 +42,7 @@ class MatchFilter {
     bool matchesPhase(DartsMatch m) {
       final today = m.sessionStart != null && sameDay(m.sessionStart!, now);
       return switch (phase) {
-        // Heute (auch schon beendet) sowie alles, was gerade läuft.
+        // Today (including finished matches) and everything in progress.
         MatchPhase.current =>
           today ||
               !{
@@ -81,7 +81,7 @@ class MatchFilter {
     result.sort(switch (phase) {
       MatchPhase.past => (a, b) => order(b, a),
       MatchPhase.upcoming => order,
-      // Laufende und offene Partien vor den heutigen Ergebnissen.
+      // Running and open matches before today's results.
       MatchPhase.current => (
         a,
         b,
@@ -111,7 +111,7 @@ class _MatchesPageState extends State<MatchesPage> {
     final t = state.tournament!, s = S.of(context);
     List<DartsMatch> list(MatchPhase p, MatchFilter f) =>
         f.apply(t, p, state.followed, state.now);
-    // An spielfreien Tagen mit den nächsten Partien beginnen.
+    // On rest days, start with the upcoming matches.
     final phase =
         _phase ??
         (list(MatchPhase.current, const MatchFilter()).isNotEmpty
@@ -330,7 +330,7 @@ class _PlayerPickerState extends State<_PlayerPicker> {
   }
 }
 
-/// Spieler nach Order of Merit sortiert, gefiltert nach Name.
+/// Players sorted by Order of Merit, filtered by name.
 List<Player> searchPlayers(AppState state, String query) {
   final q = playerKey(query);
   int rank(Player p) => state.ranking(p.key)?.rank ?? 9999;

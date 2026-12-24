@@ -1,53 +1,54 @@
-# Darts WM 2026/27
+# World Darts 2026/27
 
-Flutter-App zum Verfolgen der PDC-Weltmeisterschaft: Turnierbaum, Spiele mit
-Filtern und gefolgte Spieler.
+Unofficial Flutter app for following the PDC World Darts Championship: bracket,
+matches with filters, and followed players. Not affiliated with the PDC or the
+Wikimedia Foundation.
 
-## Starten
+## Getting started
 
-    flutter run -d chrome      # Browser
-    flutter run                # Android-Gerät oder Emulator
+    flutter run -d chrome      # browser
+    flutter run                # Android device or emulator
     flutter test
 
-## Sprachen
+## Languages
 
-Deutsch auf deutschen Geräten, sonst Englisch. Alle Texte stehen in
+German on German devices, English otherwise. All texts are in
 `lib/ui/strings.dart`.
 
-## Daten
+## Data
 
-Alle Daten stammen aus der englischen Wikipedia (CC BY-SA 4.0):
+All data comes from the English Wikipedia (CC BY-SA 4.0):
 
-- Turnier, Ergebnisse, Averages:
+- Tournament, results, averages:
   [2027 PDC World Darts Championship](https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship)
-- Historie (PDC-WM seit 1994):
+- History (PDC World Championships since 1994):
   [PDC World Darts Championship](https://en.wikipedia.org/wiki/PDC_World_Darts_Championship)
 - Order of Merit:
   [Module:DartsRankings/data/PDC Rankings](https://en.wikipedia.org/wiki/Module:DartsRankings/data/PDC_Rankings).
-  Nicht live, das Datum steht in der App.
+  Not live, the app shows its date.
 
-Historie und Rangliste liegen für den Offline-Fall in `assets/`. Diese Dateien
-und die Auszüge in `test/fixtures/` stehen ebenfalls unter
-[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de), nicht
-unter der Lizenz des Programmcodes.
+History and ranking are bundled in `assets/` for offline use. These files and
+the excerpts in `test/fixtures/` are also licensed under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en), not
+under the licence of the source code.
 
-Für die nächste WM muss `Repository.page` angepasst werden.
+For the next championship, update `Repository.page`.
 
-## User-Agent
+## User agent
 
-Wikimedia verlangt im User-Agent eine Kontaktangabe und kann Apps ohne sie
-sperren. Die App nennt dort https://github.com/wlkrm/DartsWmApp
-(`Repository.userAgent`). Das Repo muss öffentlich erreichbar sein.
+Wikimedia requires contact information in the user agent and may block apps
+without it. The app states https://github.com/wlkrm/DartsWmApp
+(`Repository.userAgent`), so this repository has to stay public.
 
-Siehe [User-Agent Policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy).
+See the [User-Agent Policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy).
 
-## Lizenz
+## Licence
 
-Die App zeigt die Lizenzen aller Bibliotheken unter „Datenquellen“ →
-„Open-Source-Lizenzen“. Die Android-Bibliotheken stehen in
-`licenses/android.txt`. Kommen neue dazu, dort ergänzen. Nach einem APK-Build
-listet sie `build/app/outputs/sdk-dependencies/release/sdkDependencies.txt`.
+The source code is licensed under the [MIT License](LICENSE). The Wikipedia
+data in `assets/` and `test/fixtures/` is licensed under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en).
 
-Der Programmcode steht unter der [MIT-Lizenz](LICENSE). Die Wikipedia-Daten in
-`assets/` und `test/fixtures/` stehen unter
-[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de).
+The app shows the licences of all libraries under "Data sources" → "Open source
+licences". Android libraries are listed in `licenses/android.txt`; add new ones
+there. After an APK build,
+`build/app/outputs/sdk-dependencies/release/sdkDependencies.txt` lists them.

@@ -19,7 +19,7 @@ final wikiAfterRound2 = File('test/fixtures/wiki_after_round2.json')
 final historyJson = File('test/fixtures/history.json').readAsBytesSync();
 final rankingsJson = File('test/fixtures/rankings.json').readAsBytesSync();
 
-// Letzter Spieltag vor Weihnachten, die letzte Partie ist noch offen.
+// Last day of play before Christmas, the last match is still open.
 final now = DateTime.utc(2026, 12, 23, 21, 50);
 
 Future<AppState> makeState({bool offline = false, List<int>? page}) async {
@@ -53,7 +53,7 @@ void main() {
       Set<String> followed = const {},
     ]) => f.apply(t, p, followed, now);
 
-    test('Beteiligung zeigt nur Spiele der gewählten Spieler', () {
+    test('player filter only shows matches of the selected players', () {
       final past = run(
         MatchPhase.past,
         const MatchFilter(players: {'lukelittler', 'jameswade'}),
@@ -69,7 +69,7 @@ void main() {
       );
     });
 
-    test('Runde, Nation und gefolgte Spieler', () {
+    test('round, nation and followed players', () {
       expect(
         run(MatchPhase.past, const MatchFilter(round: Round.first)).length,
         64,
@@ -88,7 +88,7 @@ void main() {
       );
     });
 
-    test('offene Partie von heute ist aktuell', () {
+    test('open match from today is current', () {
       final current = run(MatchPhase.current);
       expect(current.length, 8);
       expect(current.first.finished, isFalse);
@@ -99,26 +99,29 @@ void main() {
     });
   });
 
-  test('ohne Netz: Fehler, danach letzter Stand und Folgen erhalten', () async {
-    final empty = await makeState(offline: true);
-    await empty.start();
-    expect(empty.tournament, isNull);
-    expect(empty.error, isNotNull);
-    expect(empty.history!.finals.length, 33);
+  test(
+    'offline: error first, later cached data and follows are kept',
+    () async {
+      final empty = await makeState(offline: true);
+      await empty.start();
+      expect(empty.tournament, isNull);
+      expect(empty.error, isNotNull);
+      expect(empty.history!.finals.length, 33);
 
-    final online = await makeState();
-    await online.start();
-    online.toggleFollow('lukelittler');
+      final online = await makeState();
+      await online.start();
+      online.toggleFollow('lukelittler');
 
-    final again = await makeState(offline: true);
-    await again.start();
-    expect(again.tournament!.players.length, 128);
-    expect(again.rankings!.asOf, DateTime(2026, 11, 29));
-    expect(again.followed, {'lukelittler'});
-    expect(again.error, isNotNull);
-  });
+      final again = await makeState(offline: true);
+      await again.start();
+      expect(again.tournament!.players.length, 128);
+      expect(again.rankings!.asOf, DateTime(2026, 11, 29));
+      expect(again.followed, {'lukelittler'});
+      expect(again.error, isNotNull);
+    },
+  );
 
-  test('jeder Spieler hat einen Profil-Link', () async {
+  test('every player has a profile link', () async {
     final s = await makeState();
     await s.start();
     for (final k in s.tournament!.players.keys) {
@@ -130,7 +133,7 @@ void main() {
     );
   });
 
-  testWidgets('beendete Runden bleiben im Turnierbaum', (tester) async {
+  testWidgets('finished rounds stay in the bracket', (tester) async {
     tester.view
       ..physicalSize = const Size(360, 740)
       ..devicePixelRatio = 1;
@@ -145,11 +148,11 @@ void main() {
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     await tester.pumpWidget(DartsApp(state: state));
     await tester.pumpAndSettle();
-    // Startet bei Runde 3, Runde 1 und 2 liegen links davon.
+    // Starts at round 3, rounds 1 and 2 are to its left.
     final third = tester.getTopLeft(find.text('3. Runde')).dx;
     expect(third, inInclusiveRange(0, 110));
     expect(tester.getTopLeft(find.text('1. Runde')).dx, lessThan(third));
-    // James Wade ist in Runde 1 ausgeschieden.
+    // James Wade was eliminated in round 1.
     expect(
       find.textContaining('James Wade', findRichText: true),
       findsOneWidget,
@@ -161,16 +164,14 @@ void main() {
     (Size(360, 740), 'de'),
     (Size(1280, 800), 'de'),
     (Size(360, 740), 'en'),
-    // Andere Sprachen fallen auf Englisch zurück.
+    // Other languages fall back to English.
     (Size(1280, 800), 'fr'),
   ]) {
-    testWidgets('alle Ansichten: ${size.width.toInt()} px, $lang', (
-      tester,
-    ) async {
+    testWidgets('all views: ${size.width.toInt()} px, $lang', (tester) async {
       final s = S(lang == 'de');
       tester.platformDispatcher.localesTestValue = [Locale(lang)];
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-      // Auf Englisch darf kein deutscher Text übrig bleiben.
+      // No German text may be left in English mode.
       void checkLanguage() {
         if (s.de) return;
         final german = RegExp(
@@ -208,7 +209,7 @@ void main() {
       final licenses = find.text(s.openSourceLicenses);
       await tester.ensureVisible(licenses);
       await tester.tap(licenses);
-      // Die Seite zeigt beim Laden eine endlose Animation.
+      // The page shows an endless animation while loading.
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(find.byType(LicensePage), findsOneWidget);

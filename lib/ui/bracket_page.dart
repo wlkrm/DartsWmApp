@@ -16,7 +16,7 @@ class _BracketPageState extends State<BracketPage> {
   static const cardWidth = 264.0, cardHeight = 96.0;
   static const gapX = 48.0, gapY = 24.0, header = 68.0;
 
-  /// 0 = ganzer Baum, 1–4 = Viertel.
+  /// 0 = full bracket, 1–4 = quarters.
   var _quarter = 0;
   var _from = Round.first;
   final _transform = TransformationController();
@@ -28,7 +28,7 @@ class _BracketPageState extends State<BracketPage> {
     super.dispose();
   }
 
-  /// Früheste Runde mit offenen Partien.
+  /// Earliest round with unfinished matches.
   Round _currentRound(Tournament t) {
     for (final r in Round.values) {
       if (t.rounds[r.index].any((m) => !m.finished)) {
@@ -43,8 +43,8 @@ class _BracketPageState extends State<BracketPage> {
     _transform.value = Matrix4.identity();
   });
 
-  /// Startet bei der aktuellen Runde. Die beendeten Runden bleiben links davon
-  /// im Baum, der Rand der vorigen Spalte ist als Hinweis darauf sichtbar.
+  /// Starts at the current round. Finished rounds stay to its left in the
+  /// bracket, the edge of the previous column hints at them.
   void _showCurrentRound(Tournament t) {
     if (_positioned) return;
     _positioned = true;
@@ -54,7 +54,7 @@ class _BracketPageState extends State<BracketPage> {
     final top = (cardHeight + gapY) * ((1 << c) - 1) / 2;
     _transform.value = Matrix4.translationValues(
       -(c * (cardWidth + gapX) - gapX - peek),
-      // Rundentitel sichtbar lassen, solange die erste Partie nah genug ist.
+      // Keep the round title visible while the first match is close enough.
       top < 200 ? 0 : -top,
       0,
     );

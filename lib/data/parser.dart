@@ -1,4 +1,4 @@
-/// Liest Turnier, Historie und Order of Merit aus der englischen Wikipedia.
+/// Reads tournament, history and Order of Merit from the English Wikipedia.
 library;
 
 import 'dart:convert';
@@ -37,7 +37,7 @@ _Entry _entry(String cell) {
     final value = part.substring(eq + 1).trim();
     switch (part.substring(0, eq).trim()) {
       case 'avg':
-        // In der Finalliste stehen Averages in Klammern.
+        // The list of finals has averages in parentheses.
         avg = double.tryParse(value.replaceAll(RegExp('[()]'), ''));
       case 'b':
         bold = value == '1';
@@ -74,7 +74,7 @@ class _Slot {
   List<(int, int)> sets = [];
 }
 
-/// Wikitext ohne Kommentare und Einzelnachweise.
+/// Wikitext without comments and references.
 String _clean(String wikitext) => wikitext
     .replaceAll(RegExp('<!--.*?-->', dotAll: true), '')
     .replaceAll(RegExp(r'<ref[^>]*/>'), '')
@@ -82,12 +82,12 @@ String _clean(String wikitext) => wikitext
 
 Tournament parseTournament(String apiJson) {
   final parse = (jsonDecode(apiJson) as Map)['parse'] as Map?;
-  if (parse == null) throw const FormatException('Turnierseite nicht gefunden');
+  if (parse == null) throw const FormatException('Tournament page not found');
   final text = _clean(parse['wikitext'] as String);
 
   final players = <String, Player>{};
-  // Nur die erste Runde legt Spieler an. Später taucht derselbe Spieler
-  // manchmal unter anderem Namen auf ("Rob Owen" / "Robert Owen").
+  // Only the first round creates players. Later the same player sometimes
+  // appears under a different name ("Rob Owen" / "Robert Owen").
   String? register(_Entry e, {bool create = false}) {
     final name = e.name;
     if (name == null) return null;
@@ -95,7 +95,7 @@ Tournament parseTournament(String apiJson) {
     if (create) players.putIfAbsent(key, () => Player(key, name));
     final p = players[key];
     if (p == null) return null;
-    // Schreibweise mit Akzenten bevorzugen.
+    // Prefer the spelling with accents.
     if (RegExp(r'[^\x00-\x7F]').hasMatch(name)) p.name = name;
     p.country ??= e.country;
     return key;
@@ -144,7 +144,7 @@ Tournament parseTournament(String apiJson) {
           );
   }
 
-  // Runde für Runde: Sieger weiterreichen, dann Spielplan zuordnen.
+  // Round by round: advance the winners, then assign the schedule.
   for (final round in Round.values) {
     final r = round.index;
     if (r > 0) {
@@ -157,7 +157,7 @@ Tournament parseTournament(String apiJson) {
     }
     for (final slot in slots.where((s) => s.round == round)) {
       final a = register(slot.a), b = register(slot.b);
-      // Je Runde spielt jeder nur einmal, ein bekannter Name genügt.
+      // Everyone plays once per round, so one known name is enough.
       final m = rounds[r]
           .where((m) => (a != null && m.has(a)) || (b != null && m.has(b)))
           .firstOrNull;
@@ -183,14 +183,14 @@ Tournament parseTournament(String apiJson) {
     }
   }
 
-  // Nationalität aus der Teilnehmerliste.
+  // Nationality from the list of qualifiers.
   for (final m in RegExp(
     r'\{\{flagathlete\|(?:\[\[(?:[^|\]]*\|)?([^\]]+)\]\]|([^|{}]+))\|([A-Z]{3})\}\}',
   ).allMatches(text)) {
     players[playerKey((m[1] ?? m[2])!)]?.country = m[3];
   }
 
-  // Nur Artikel verlinken, die es wirklich gibt.
+  // Only link articles that actually exist.
   final titles = {
     for (final l in (parse['links'] as List? ?? const []))
       if (l['ns'] == 0 && l['exists'] == true)
@@ -201,7 +201,7 @@ Tournament parseTournament(String apiJson) {
   }
 
   if (rounds.first.where((m) => m.known).isEmpty) {
-    throw const FormatException('Turnierbaum konnte nicht gelesen werden');
+    throw const FormatException('Could not read the bracket');
   }
   return Tournament(players, rounds, dates);
 }
@@ -232,7 +232,7 @@ List<_Slot> _parseSchedule(String text) {
         if (head == null) continue;
         final cells = row
             .substring(head.end)
-            // Leere Parameter in Vorlagen sind keine Zellgrenzen.
+            // Empty template parameters are not cell boundaries.
             .replaceAllMapped(
               RegExp(r'\{\{[^{}]*\}\}'),
               (m) => m[0]!.replaceAll('||', '|'),
@@ -271,10 +271,10 @@ Round? _round(String cell) => switch (cell.split('|').last.trim()) {
   _ => null,
 };
 
-/// Finals und Neun-Darter aus dem Übersichtsartikel zur PDC-WM.
+/// Finals and nine-darters from the main article on the championship.
 History parseHistory(String apiJson) {
   final parse = (jsonDecode(apiJson) as Map)['parse'] as Map?;
-  if (parse == null) throw const FormatException('WM-Historie nicht gefunden');
+  if (parse == null) throw const FormatException('History not found');
   final text = _clean(parse['wikitext'] as String);
   final linkRe = RegExp(r'\[\[([^|\]]+)\|(\d{4})(?:,\s*([^\]]+))?\]\]');
   List<String> rows(String heading) =>
@@ -300,9 +300,9 @@ History parseHistory(String apiJson) {
       ),
     );
   }
-  // Seit 1994 gab es bis 2026 genau 33 Finals.
+  // There were exactly 33 finals from 1994 to 2026.
   if (finals.length < 33) {
-    throw const FormatException('WM-Historie konnte nicht gelesen werden');
+    throw const FormatException('Could not read the championship history');
   }
   finals.sort((a, b) => b.year.compareTo(a.year));
 
@@ -324,10 +324,10 @@ History parseHistory(String apiJson) {
   return History(finals, nines.reversed.toList());
 }
 
-/// Order of Merit aus dem Lua-Datenmodul der Wikipedia.
+/// Order of Merit from Wikipedia's Lua data module.
 RankingTable parseRankings(String apiJson) {
   final parse = (jsonDecode(apiJson) as Map)['parse'] as Map?;
-  if (parse == null) throw const FormatException('Rangliste nicht gefunden');
+  if (parse == null) throw const FormatException('Ranking not found');
   final text = (parse['wikitext'] as String).replaceAll(
     RegExp(r'^\s*--.*$', multiLine: true),
     '',
@@ -350,7 +350,7 @@ RankingTable parseRankings(String apiJson) {
       ),
   };
   if (day == null || year == null || month < 0 || byKey.length < 64) {
-    throw const FormatException('Rangliste konnte nicht gelesen werden');
+    throw const FormatException('Could not read the ranking');
   }
   return RankingTable(
     byKey,

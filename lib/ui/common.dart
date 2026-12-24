@@ -17,7 +17,7 @@ Future<void> openUrl(BuildContext context, Uri url) async {
   }
 }
 
-/// Spielername, immer mit Order-of-Merit-Platz in Klammern und Profil-Link.
+/// Player name, always with Order of Merit rank and profile link.
 class PlayerLabel extends StatelessWidget {
   const PlayerLabel(
     this.playerKey, {
@@ -93,7 +93,7 @@ class PlayerLabel extends StatelessWidget {
   }
 }
 
-/// Platzhalter für einen noch offenen Gegner.
+/// Placeholder for an opponent yet to be decided.
 class OpenOpponent extends StatelessWidget {
   const OpenOpponent(this.match, this.side, {super.key, this.compact = false});
   final DartsMatch match;
@@ -138,7 +138,7 @@ class FollowButton extends StatelessWidget {
   }
 }
 
-/// Eine Partie mit Ergebnis, Averages und Satzverlauf.
+/// A match with score, averages and set scores.
 class MatchCard extends StatelessWidget {
   const MatchCard(this.match, {super.key, this.showWhen = true});
   final DartsMatch match;
@@ -224,7 +224,7 @@ class MatchCard extends StatelessWidget {
   }
 }
 
-/// Begrenzte Lesebreite für große Fenster.
+/// Limits the reading width in large windows.
 class PageWidth extends StatelessWidget {
   const PageWidth({super.key, required this.child});
   final Widget child;

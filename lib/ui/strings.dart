@@ -3,21 +3,21 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../data/models.dart';
 
-/// Alle Texte und Formate der App auf Deutsch und Englisch.
+/// All texts and formats of the app in German and English.
 class S {
   const S(this.de);
 
-  /// Deutsch auf deutschen Geräten, sonst Englisch.
+  /// German on German devices, English otherwise.
   factory S.of(BuildContext context) =>
       S(Localizations.localeOf(context).languageCode == 'de');
 
-  /// Die erste Sprache gilt, wenn das Gerät keine von beiden nutzt.
+  /// The first language applies if the device uses neither of them.
   static const locales = [Locale('en'), Locale('de')];
 
   final bool de;
   String _t(String german, String english) => de ? german : english;
 
-  // Allgemein
+  // General
   String get appTitle => _t('Darts WM 2026/27', 'World Darts 2026/27');
   String get refresh => _t('Aktualisieren', 'Refresh');
   String get retry => _t('Erneut versuchen', 'Try again');
@@ -43,7 +43,7 @@ class S {
   String get players => _t('Spieler', 'Players');
   String get history => _t('Historie', 'History');
 
-  // Datenstand und Datenquellen
+  // Data status and sources
   String resultsAt(DateTime t, DateTime now) {
     final time = _t('${_time(t)} Uhr', _time(t));
     return '${_t('Ergebnisse', 'Results')}: '
@@ -87,7 +87,7 @@ class S {
   String get codeLicense =>
       _t('Programmcode: MIT-Lizenz', 'Source code: MIT License');
 
-  // Turnierbaum und Runden
+  // Bracket and rounds
   String get wholeBracket => _t('Ganzer Baum', 'Full bracket');
   String quarter(int q) => _t('Viertel $q', 'Quarter $q');
   String get allRounds => _t('Alle Runden', 'All rounds');
@@ -103,7 +103,7 @@ class S {
     Round.last => _t('Finale', 'Final'),
   };
 
-  // Partien
+  // Matches
   String get current => _t('Aktuell', 'Current');
   String get finished => _t('Beendet', 'Finished');
   String get upcoming => _t('Kommend', 'Upcoming');
@@ -133,7 +133,7 @@ class S {
       '${_t('Legs je Satz', 'Legs per set')}: '
       '${sets.map((s) => score(s.$1, s.$2)).join('   ')}';
 
-  /// Zeitraum für Partien ohne festen Termin, z. B. "27.12. – 29.12.".
+  /// Date range for matches without a fixed date, e.g. "27 Dec – 29 Dec".
   String roundWindow(Tournament t, Round round) {
     final d = t.roundDates[round];
     if (d == null) return _t('Termin offen', 'Date TBD');
@@ -141,7 +141,7 @@ class S {
     return a == b ? a : '$a – $b';
   }
 
-  /// Termin einer Partie. Feste Uhrzeiten gibt es nur für Sessions.
+  /// Date of a match. Only sessions have fixed times.
   String matchWhen(Tournament t, DartsMatch m) {
     final start = m.sessionStart;
     if (start == null) {
@@ -153,7 +153,7 @@ class S {
         '${_t('Session ab $time Uhr', 'session from $time')}';
   }
 
-  // Spieler
+  // Players
   String openProfile(String name) =>
       _t('Profil von $name öffnen', 'Open profile of $name');
   String get follow => _t('Folgen', 'Follow');
@@ -163,7 +163,7 @@ class S {
     'You are not following anyone yet.\nTap the star under “Players”.',
   );
 
-  /// Kurzer Turnierstand, z. B. "Ausgeschieden: 2. Runde".
+  /// Short tournament status, e.g. "Eliminated: Round 2".
   String standing(Tournament t, String key) {
     if (t.isChampion(key)) return champion;
     final last = round(t.matchesOf(key).last.round);
@@ -196,7 +196,7 @@ class S {
   String get bestAverage => _t('Bester Average', 'Best average');
   String average(double v) => _t('Ø ${number(v)}', 'Avg ${number(v)}');
 
-  // Historie
+  // History
   String get champions => _t('Weltmeister', 'Champions');
   String get allYears => _t('Alle WMs', 'All years');
   String get nineDarters => _t('9-Darter', '9-darters');
@@ -225,7 +225,7 @@ class S {
     'against ${n.opponent}, match ${n.won ? 'won' : 'lost'}',
   );
 
-  /// Rundenname aus der Wikipedia, etwa "2nd Round".
+  /// Round name from Wikipedia, e.g. "2nd Round".
   String pastRound(String english) {
     final s = english.trim().toLowerCase();
     final n = RegExp(r'^(\d)\w* round').firstMatch(s)?[1];
@@ -239,7 +239,7 @@ class S {
     };
   }
 
-  // Formate
+  // Formats
   static const _weekdaysDe = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
   static const _weekdaysEn = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   static const _months = [

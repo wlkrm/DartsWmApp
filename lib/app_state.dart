@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'data/models.dart';
 import 'data/repository.dart';
 
-/// Warum das Turnier nicht geladen werden konnte.
+/// Why the tournament could not be loaded.
 enum LoadError { connection, format }
 
 class AppState extends ChangeNotifier {
@@ -43,7 +43,7 @@ class AppState extends ChangeNotifier {
     if (loading) return;
     loading = true;
     notifyListeners();
-    // Nacheinander, wie es die API-Etikette von Wikimedia empfiehlt.
+    // One after another, as the Wikimedia API etiquette recommends.
     await _loadTournament();
     notifyListeners();
     await _loadRankings();
@@ -65,7 +65,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _loadRankings() async {
-    // Wikipedia pflegt die Rangliste höchstens alle paar Tage.
+    // Wikipedia updates the ranking every few days at most.
     final last = _rankingsLoaded;
     if (last != null && now.difference(last) < const Duration(hours: 12)) {
       return;
@@ -74,12 +74,12 @@ class AppState extends ChangeNotifier {
       rankings = await _repo.fetchRankings();
       _rankingsLoaded = now;
     } catch (_) {
-      // Der bisherige Stand bleibt sichtbar, die Kopfzeile nennt sein Datum.
+      // Keep showing the previous data, the header states its date.
     }
   }
 
   Future<void> _loadHistory() async {
-    // Ändert sich nur einmal im Jahr.
+    // Changes only once a year.
     final last = _historyLoaded;
     if (last != null && now.difference(last) < const Duration(hours: 12)) {
       return;
@@ -88,7 +88,7 @@ class AppState extends ChangeNotifier {
       history = await _repo.fetchHistory();
       _historyLoaded = now;
     } catch (_) {
-      // Der bisherige Stand bleibt sichtbar.
+      // Keep showing the previous data.
     }
   }
 
@@ -106,13 +106,13 @@ class AppState extends ChangeNotifier {
     return title == null ? null : wikiPage(title);
   }
 
-  /// Wikipedia-Profil, sonst die Teilnehmerliste im Turnierartikel.
+  /// Wikipedia profile, or the list of qualifiers in the tournament article.
   Uri profileUrl(String key) =>
       wikiUrl(key) ??
       wikiPage(Repository.page).replace(fragment: 'List_of_qualifiers');
 }
 
-/// Artikel der englischen Wikipedia.
+/// Article on the English Wikipedia.
 Uri wikiPage(String title) =>
     Uri.https('en.wikipedia.org', '/wiki/${title.replaceAll(' ', '_')}');
 

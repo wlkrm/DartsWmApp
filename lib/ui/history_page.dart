@@ -18,7 +18,7 @@ enum _View {
   };
 }
 
-/// Frühere Weltmeisterschaften: Rekordsieger, alle Finals und Neun-Darter.
+/// Past championships: record winners, all finals and nine-darters.
 class HistoryPage extends StatefulWidget {
   const HistoryPage({super.key});
 
@@ -47,7 +47,7 @@ class _HistoryPageState extends State<HistoryPage> {
 
     return PageWidth(
       child: ListView(
-        // Eigene Scrollposition je Ansicht.
+        // Separate scroll position per view.
         key: ValueKey(_view),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
@@ -82,7 +82,7 @@ class _HistoryPageState extends State<HistoryPage> {
   }
 }
 
-/// Name aus der Historie. Wer dieses Jahr dabei ist, führt zur Spielerseite.
+/// Name from the history. Links to the player page for current participants.
 class _Name extends StatelessWidget {
   const _Name(this.name, {this.bold = false});
   final String name;

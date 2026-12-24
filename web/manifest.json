@@ -1,11 +1,11 @@
 {
-    "name": "darts_wm",
-    "short_name": "darts_wm",
+    "name": "World Darts",
+    "short_name": "World Darts",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Follow the PDC World Darts Championship.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

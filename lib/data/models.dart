@@ -1,4 +1,4 @@
-/// Datenmodell: Spieler, Partien und der komplette Turnierstand.
+/// Data model: players, matches and the full state of the tournament.
 library;
 
 const _folds = {
@@ -56,8 +56,8 @@ const _folds = {
   'œ': 'oe',
 };
 
-/// Vergleichsschlüssel ohne Akzente und Sonderzeichen. Die Quellen schreiben
-/// Namen verschieden ("Suljović" / "Suljovic", "de Zwaan" / "De Zwaan").
+/// Comparison key without accents and special characters. Sources spell names
+/// differently ("Suljović" / "Suljovic", "de Zwaan" / "De Zwaan").
 String playerKey(String name) {
   final key = name
       .toLowerCase()
@@ -68,7 +68,7 @@ String playerKey(String name) {
   return _aliases[key] ?? key;
 }
 
-/// Spieler, die Wikipedia je nach Seite unter zwei Vornamen führt.
+/// Players listed under two first names, depending on the Wikipedia page.
 const _aliases = {'robertowen': 'robowen'};
 
 enum Round {
@@ -96,7 +96,7 @@ class RankingTable {
   const RankingTable(this.byKey, {required this.asOf});
   final Map<String, Ranking> byKey;
 
-  /// Tag, für den Wikipedia die Rangliste angibt.
+  /// The day Wikipedia states for the ranking.
   final DateTime asOf;
 }
 
@@ -115,21 +115,21 @@ class DartsMatch {
 
   final Round round;
 
-  /// Position im Turnierbaum innerhalb der Runde, ab 0.
+  /// Position in the bracket within the round, starting at 0.
   final int index;
 
   final List<String?> players = [null, null];
   final List<int?> score = [null, null];
   final List<double?> averages = [null, null];
 
-  /// Gewonnene Legs je Satz.
+  /// Legs won per set.
   List<(int, int)> sets = [];
 
-  /// Beginn der Session (UTC), nicht der einzelnen Partie.
+  /// Start of the session (UTC), not of the individual match.
   DateTime? sessionStart;
   int? number;
 
-  /// Explizit markierter Sieger, etwa bei kampfloser Aufgabe.
+  /// Explicitly marked winner, e.g. after a walkover.
   int? markedWinner;
 
   bool get known => players[0] != null && players[1] != null;
@@ -174,10 +174,10 @@ class Tournament {
 
   final Map<String, Player> players;
 
-  /// rounds[r][i] speist rounds[r + 1][i ~/ 2] auf Seite i % 2.
+  /// rounds[r][i] feeds rounds[r + 1][i ~/ 2] on side i % 2.
   final List<List<DartsMatch>> rounds;
 
-  /// Erster und letzter Spieltag je Runde (UTC).
+  /// First and last day of play per round (UTC).
   final Map<Round, (DateTime, DateTime)> roundDates;
 
   Iterable<DartsMatch> get matches => rounds.expand((r) => r);
@@ -192,7 +192,7 @@ class Tournament {
     return null;
   }
 
-  /// Die Partie, die den Gegner für [side] von [m] liefert.
+  /// The match that provides the player for [side] of [m].
   DartsMatch? feeder(DartsMatch m, int side) =>
       m.round.index == 0 ? null : rounds[m.round.index - 1][m.index * 2 + side];
 
@@ -226,7 +226,7 @@ class Tournament {
   }
 }
 
-/// Ein früheres WM-Finale.
+/// A past World Championship final.
 class PastFinal {
   const PastFinal({
     required this.year,
@@ -240,7 +240,7 @@ class PastFinal {
 
   final int year;
 
-  /// Titel des Wikipedia-Artikels zu dieser WM.
+  /// Title of the Wikipedia article on that championship.
   final String article;
   final String champion, runnerUp;
   final (int, int) score;
@@ -251,15 +251,15 @@ class NineDarter {
   const NineDarter(this.year, this.round, this.player, this.opponent, this.won);
   final int year;
 
-  /// Rundenname, wie er in der Wikipedia steht.
+  /// Round name as written on Wikipedia.
   final String round;
   final String player, opponent;
 
-  /// Ob der Werfer die Partie gewonnen hat.
+  /// Whether the thrower won the match.
   final bool won;
 }
 
-/// Finalbilanz eines Spielers, Jahre aufsteigend.
+/// A player's record in finals, years ascending.
 class FinalRecord {
   FinalRecord(this.name);
   final String name;
@@ -269,11 +269,11 @@ class FinalRecord {
 class History {
   const History(this.finals, this.nineDarters);
 
-  /// Neueste zuerst.
+  /// Newest first.
   final List<PastFinal> finals;
   final List<NineDarter> nineDarters;
 
-  /// Alle Finalisten: meiste Titel, dann meiste Finals, dann frühester Erfolg.
+  /// All finalists: most titles, then most finals, then earliest success.
   List<FinalRecord> get records {
     final byKey = <String, FinalRecord>{};
     FinalRecord of(String name) =>

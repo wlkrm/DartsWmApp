@@ -1,5 +1,5 @@
 name: darts_wm
-description: "PDC Darts-WM verfolgen: Turnierbaum, Spiele und Spieler."
+description: "Follow the PDC World Darts Championship: bracket, matches and players."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -63,7 +63,7 @@ flutter:
   assets:
     - assets/rankings_snapshot.json
     - assets/history_snapshot.json
-  # Android-Bibliotheken, die Flutter nicht selbst in die Lizenzliste aufnimmt.
+  # Android libraries that Flutter does not add to the licence list itself.
   licenses:
     - licenses/android.txt
 

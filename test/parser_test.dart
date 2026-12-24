@@ -14,14 +14,14 @@ void main() {
   );
   final ranks = table.byKey;
 
-  test('liest alle 128 Spieler und 127 Partien', () {
+  test('reads all 128 players and 127 matches', () {
     expect(t.players.length, 128);
     expect(t.matches.length, 127);
     expect(t.rounds[0].every((m) => m.known && m.finished), isTrue);
     expect(t.rounds[0].every((m) => m.sessionStart != null), isTrue);
   });
 
-  test('Sätze und Legs passen zum Endergebnis', () {
+  test('sets and legs match the final score', () {
     for (final m in t.matches.where((m) => m.finished)) {
       final a = m.sets.where((s) => s.$1 > s.$2).length;
       expect([a, m.sets.length - a], m.score, reason: '${m.players}');
@@ -29,7 +29,7 @@ void main() {
     }
   });
 
-  test('Sieger stehen in der nächsten Runde', () {
+  test('winners appear in the next round', () {
     for (final round in t.rounds.skip(1)) {
       for (final m in round) {
         for (var s = 0; s < 2; s++) {
@@ -40,18 +40,18 @@ void main() {
     }
   });
 
-  test('Order of Merit: Datum, Preisgeld und Zuordnung', () {
+  test('Order of Merit: date, prize money and matching', () {
     expect(table.asOf, DateTime(2026, 11, 29));
     expect(ranks.length, 229);
     expect(ranks['lukelittler']!.rank, 1);
     expect(ranks['lukelittler']!.prizePounds, 2947500);
-    // 29 Teilnehmer hatten vor der WM kein Ranglisten-Preisgeld.
+    // 29 participants had no ranking prize money before the championship.
     expect(t.players.keys.where((k) => !ranks.containsKey(k)).length, 29);
-    // Wikipedia führt ihn je nach Seite als Rob oder Robert.
+    // Wikipedia lists him as Rob or Robert, depending on the page.
     expect(playerKey('Robert Owen'), playerKey('Rob Owen'));
   });
 
-  test('Statistik und nächste Partie', () {
+  test('statistics and next match', () {
     final s = t.statsOf('lukelittler');
     expect([s.played, s.won, s.setsWon, s.setsLost], [2, 2, 6, 0]);
     final next = t.nextMatch('lukelittler')!;
@@ -61,7 +61,7 @@ void main() {
     expect(t.nextMatch('jameswade'), isNull);
   });
 
-  test('Startzeit ist GMT, Artikel und Land stimmen', () {
+  test('start time is GMT, article and country are correct', () {
     final m = t.rounds[0][0];
     expect(m.sessionStart, DateTime.utc(2026, 12, 11, 19));
     expect(t.players['rosssmith']!.wikiTitle, 'Ross Smith (darts player)');
@@ -69,7 +69,7 @@ void main() {
     expect(t.roundDates[Round.last]!.$1, DateTime.utc(2027, 1, 3, 19));
   });
 
-  test('Status hängt an Ergebnis und Sessionbeginn', () {
+  test('status depends on score and session start', () {
     final m = DartsMatch(Round.first, 0)
       ..sessionStart = DateTime.utc(2026, 12, 23, 19);
     MatchStatus at(int h) => m.status(DateTime.utc(2026, 12, 23, h));
@@ -82,11 +82,11 @@ void main() {
     expect(at(21), MatchStatus.finished);
   });
 
-  test('Historie: Finals, Titel und Neun-Darter', () {
+  test('history: finals, titles and nine-darters', () {
     final h = parseHistory(
       File('test/fixtures/history.json').readAsStringSync(),
     );
-    // Jedes Jahr genau einmal, Sieger mit mehr Sätzen.
+    // Every year exactly once, the winner has more sets.
     expect(h.finals.map((f) => f.year), [for (var y = 2026; y >= 1994; y--) y]);
     expect(h.finals.every((f) => f.score.$1 > f.score.$2), isTrue);
     expect(h.finals.every((f) => f.championAverage != null), isTrue);
@@ -122,7 +122,7 @@ void main() {
     );
   });
 
-  test('Schnappschuss ist lesbar, kaputte Daten werfen', () {
+  test('snapshot is readable, broken data throws', () {
     final snap = parseRankings(
       File('assets/rankings_snapshot.json').readAsStringSync(),
     );

@@ -6,7 +6,7 @@ import 'matches_page.dart';
 import 'player_page.dart';
 import 'strings.dart';
 
-/// Alle Teilnehmer mit Suche.
+/// All participants with search.
 class PlayersPage extends StatefulWidget {
   const PlayersPage({super.key});
 
@@ -61,7 +61,7 @@ class _PlayersPageState extends State<PlayersPage> {
   }
 }
 
-/// Gefolgte Spieler: nächste Partie, Gegner und Statistik.
+/// Followed players: next match, opponent and statistics.
 class FollowedPage extends StatelessWidget {
   const FollowedPage({super.key});
 
@@ -73,7 +73,7 @@ class FollowedPage extends StatelessWidget {
       for (final p in searchPlayers(state, ''))
         if (state.followed.contains(p.key)) p.key,
     ];
-    // Wer noch im Turnier ist, steht oben.
+    // Players still in the tournament come first.
     final sorted = [...keys.where((k) => !t.isOut(k)), ...keys.where(t.isOut)];
     if (sorted.isEmpty) {
       return Center(

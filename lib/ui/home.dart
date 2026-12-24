@@ -43,7 +43,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Im Hintergrund nicht weiter laden.
+    // Do not keep loading in the background.
     if (state == AppLifecycleState.resumed) {
       context.getInheritedWidgetOfExactType<AppScope>()!.notifier!.refresh();
       _startTimer();
@@ -197,7 +197,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   }
 }
 
-/// Zeigt, wie alt Ergebnisse und Rangliste sind.
+/// Shows how old the results and the ranking are.
 class _Freshness extends StatelessWidget {
   const _Freshness();
 
